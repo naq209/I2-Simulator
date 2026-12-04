@@ -703,6 +703,67 @@ func _bau(vi_tri: Vector3, ban_kinh: Vector3, mau: Color) -> MeshInstance3D:
 	return n
 
 
+# Quả cầu low-poly dùng cho bụi cây và tán cây
+func _cau(vi_tri: Vector3, ban_kinh: float, mau: Color) -> MeshInstance3D:
+	var s := SphereMesh.new()
+	s.radius = 1.0
+	s.height = 2.0
+	s.radial_segments = 12
+	s.rings = 8
+	var n := _them(s, vi_tri, mau)
+	n.scale = Vector3.ONE * ban_kinh
+	return n
+
+
+# Dựng cây xanh dọc sân và hàng rào, tránh khu vực các toà nhà
+func _cay_xanh() -> void:
+	var cac_vi_tri: Array[Vector3] = []
+	# Hai hàng cây dọc hai cạnh sân trường
+	for z in [-12.0, -28.0, -44.0, -60.0, -76.0, -92.0, -108.0, -124.0]:
+		cac_vi_tri.append(Vector3(-57.0, 0.0, z))
+		cac_vi_tri.append(Vector3(33.0, 0.0, z))
+	# Cây ở khu sân trước, không chắn lối cổng
+	for x in [-20.0, -29.0, 18.0, 27.0]:
+		cac_vi_tri.append(Vector3(x, 0.0, -8.0))
+	# Dải cây phía sau khu sân
+	for x in [-52.0, -40.0, -28.0, 4.0, 16.0, 28.0]:
+		cac_vi_tri.append(Vector3(x, 0.0, -130.0))
+	for p in cac_vi_tri:
+		# Thân cây
+		_tru(p + Vector3(0, 1.35, 0), 0.18, 2.7, GACH, 8)
+		_tru_ran.append(Vector4(p.x, p.z, 0.22, 2.7))
+		# Tán cây gồm ba khối cầu để tạo hình tự nhiên, ít đa giác
+		_bau(p + Vector3(0, 3.15, 0), Vector3(1.05, 1.15, 1.05), CO)
+		_bau(p + Vector3(-0.55, 3.0, 0.12), Vector3(0.72, 0.78, 0.72), XANH)
+		_bau(p + Vector3(0.52, 3.25, -0.08), Vector3(0.78, 0.86, 0.78), XANH)
+	_cha = self
+
+
+# Các góc camera: 1 cổng, 2 toàn cảnh từ trên cao, 3 sân giữa, 4 nhân vật
+func _goc_nhin(goc: int) -> void:
+	if _cam == null:
+		return
+	var vi_tri := Vector3(0, 7.0, 17.0)
+	var muc_tieu := Vector3(0, 2.0, -25.0)
+	match goc:
+		1:
+			vi_tri = Vector3(0, 7.0, 18.0)
+			muc_tieu = Vector3(0, 2.0, -24.0)
+		2:
+			vi_tri = Vector3(-12.0, 105.0, -65.0)
+			muc_tieu = Vector3(-12.0, 0.0, -65.0)
+		3:
+			vi_tri = Vector3(2.0, 13.0, -12.0)
+			muc_tieu = Vector3(0.0, 1.5, -48.0)
+		4:
+			vi_tri = VI_TRI_NHAN_VAT + Vector3(0.0, 3.8, 7.0)
+			muc_tieu = VI_TRI_NHAN_VAT + Vector3(0.0, 1.3, 0.0)
+	_cam.position = vi_tri
+	_cam.look_at(muc_tieu, Vector3.UP)
+	_yaw = _cam.rotation.y
+	_pitch = _cam.rotation.x
+
+
 # Đứng quay mặt ra cổng (+Z), cao khoảng 1,75 m
 func _nhan_vat(p: Vector3) -> void:
 	var vest := Color(0.05, 0.06, 0.1)
