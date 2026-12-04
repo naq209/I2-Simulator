@@ -933,7 +933,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_keo_can(_tam_can)
 	elif e is InputEventScreenDrag and e.index == _ngon_di:
 		_keo_can(e.position)
-	elif e is InputEventScreenDrag or (e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
+	elif (e is InputEventScreenDrag and e.position.x >= get_viewport().get_visible_rect().size.x * 0.5) or (e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
 		_yaw -= e.relative.x * 0.004
 		_pitch = clamp(_pitch - e.relative.y * 0.004, -1.5, 1.5)
 		_cam.rotation = Vector3(_pitch, _yaw, 0)
